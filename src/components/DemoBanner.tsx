@@ -6,7 +6,7 @@ export default function DemoBanner() {
   if (!IS_DEMO) return null;
   return (
     <div className="bg-amber-500/10 border-b border-amber-500/20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-start sm:items-center gap-2.5">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-start sm:items-center gap-2.5">
         <AlertTriangle size={14} className="text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
         <p className="text-xs text-amber-300 leading-relaxed">
           <span className="font-semibold">Demo mode — localStorage only.</span>{" "}

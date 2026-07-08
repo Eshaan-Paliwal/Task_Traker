@@ -105,10 +105,10 @@ export default function TaskForm({ task, onSave, onClose, apiErrors }: Props) {
 
   const hasErrors = Object.keys(errors).length > 0;
   const inputBase =
-    "w-full bg-[#1a1f32] border rounded-lg px-3 py-2 text-sm text-[#e8eaf0] placeholder-[#4a5070] focus:outline-none transition-all";
-  const inputOk = "border-white/[0.08] focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/30";
-  const inputErr = "border-red-500/50 focus:border-red-500/60 focus:ring-1 focus:ring-red-500/20";
-  const labelClass = "block text-xs font-medium text-[#6b7094] mb-1.5 uppercase tracking-wider";
+    "w-full rounded-lg px-3 py-2 text-sm text-foreground placeholder-subtle focus:outline-none transition-all";
+  const inputOk = "neu-input";
+  const inputErr = "border border-red-500/50 bg-[var(--surface-inset)] shadow-[var(--shadow-neu-in-sm)] focus:border-red-500/60 focus:ring-1 focus:ring-red-500/20";
+  const labelClass = "block text-xs font-medium text-muted-foreground mb-1.5 uppercase tracking-wider";
 
   function fieldClass(field: keyof FieldErrors) {
     return `${inputBase} ${errors[field] ? inputErr : inputOk}`;
@@ -117,26 +117,26 @@ export default function TaskForm({ task, onSave, onClose, apiErrors }: Props) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+      style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)" }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="relative w-full max-w-lg bg-[#131829] rounded-2xl border border-white/[0.07] shadow-2xl"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto neu-raised-lg rounded-2xl"
         style={{ animation: shake ? "shake 0.4s ease" : undefined }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
+        <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-5 border-b border-border bg-[var(--surface)] rounded-t-2xl">
           <div>
-            <h2 className="text-base font-semibold text-[#e8eaf0]">
+            <h2 className="text-base font-semibold text-foreground">
               {task ? "Edit Task" : "New Task"}
             </h2>
-            <p className="text-xs text-[#6b7094] mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {task ? "Update task details below" : "Fill in the details to create a task"}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-[#6b7094] hover:text-[#e8eaf0] hover:bg-white/[0.05] transition-all"
+            className="neu-btn p-2 rounded-lg text-muted-foreground hover:text-foreground"
           >
             <X size={16} />
           </button>
@@ -149,12 +149,13 @@ export default function TaskForm({ task, onSave, onClose, apiErrors }: Props) {
           </div>
         )}
 
+
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4" noValidate>
           {/* Title */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass.replace("mb-1.5", "")}>Title *</label>
-              <span className={`text-xs ${title.length > RULES.title.max ? "text-red-400" : "text-[#4a5070]"}`}>
+              <span className={`text-xs ${title.length > RULES.title.max ? "text-red-400" : "text-subtle"}`}>
                 {title.length}/{RULES.title.max}
               </span>
             </div>
@@ -172,7 +173,7 @@ export default function TaskForm({ task, onSave, onClose, apiErrors }: Props) {
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className={labelClass.replace("mb-1.5", "")}>Description</label>
-              <span className={`text-xs ${description.length > RULES.description.max ? "text-red-400" : "text-[#4a5070]"}`}>
+              <span className={`text-xs ${description.length > RULES.description.max ? "text-red-400" : "text-subtle"}`}>
                 {description.length}/{RULES.description.max}
               </span>
             </div>
@@ -235,14 +236,14 @@ export default function TaskForm({ task, onSave, onClose, apiErrors }: Props) {
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 px-4 py-2.5 rounded-lg border border-white/[0.08] text-sm text-[#a8adc0] hover:text-[#e8eaf0] hover:bg-white/[0.04] transition-all disabled:opacity-50"
+              className="neu-btn flex-1 px-4 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-foreground transition-all disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || hasErrors}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="neu-btn flex-1 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-sm font-medium text-primary-foreground transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {submitting && (
                 <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none">

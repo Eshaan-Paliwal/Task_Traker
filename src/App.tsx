@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Plus, CheckSquare, LayoutGrid, List, RefreshCw, LogOut } from "lucide-react";
+import { CheckSquare, LayoutGrid, List } from "lucide-react";
 import type { Task, Status, Filters, SortKey, SortDir } from "./types";
 import { fetchTasks, createTask, updateTask, patchStatus, removeTask } from "./lib/api";
 import TaskCard from "./components/TaskCard";
@@ -7,6 +7,7 @@ import TaskForm from "./components/TaskForm";
 import FilterBar from "./components/FilterBar";
 import DemoBanner from "./components/DemoBanner";
 import AuthPage from "./components/AuthPage";
+import Navbar from "./components/Navbar";
 import { NotificationStack, notify } from "./components/Notification";
 import { useAuth } from "./hooks/useAuth";
 
@@ -172,64 +173,32 @@ export default function App() {
   const progressPct = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0b0f1a]">
+    <div className="theme-transition min-h-screen bg-background">
       <NotificationStack />
       <DemoBanner />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      <Navbar
+        subtitle={stats.total === 0 ? "No tasks yet" : `${stats.done} of ${stats.total} tasks completed`}
+        onRefresh={load}
+        onNewTask={() => { setFormApiErrors({}); setEditingTask(null); }}
+        isRefreshing={loading}
+        isDemoMode={isDemoMode}
+        isLoggedIn={!!user}
+        onLogout={logout}
+      />
 
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-10">
-          <div>
-            <div className="flex items-center gap-2.5 mb-1">
-              <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
-                <CheckSquare size={15} className="text-white" />
-              </div>
-              <h1 className="text-xl font-semibold text-[#e8eaf0] tracking-tight">TaskTracker</h1>
-            </div>
-            <p className="text-sm text-[#6b7094]">
-              {stats.total === 0
-                ? "No tasks yet"
-                : `${stats.done} of ${stats.total} tasks completed`}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={load}
-              title="Refresh"
-              className="p-2.5 rounded-xl border border-white/[0.08] text-[#6b7094] hover:text-[#e8eaf0] hover:bg-white/[0.04] transition-all"
-            >
-              <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
-            </button>
-            <button
-              onClick={() => { setFormApiErrors({}); setEditingTask(null); }}
-              className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-all shadow-lg shadow-indigo-500/20"
-            >
-              <Plus size={16} />
-              New Task
-            </button>
-            {!isDemoMode && user && (
-              <button
-                onClick={logout}
-                title="Logout"
-                className="p-2.5 rounded-xl border border-white/[0.08] text-[#6b7094] hover:text-[#e8eaf0] hover:bg-white/[0.04] transition-all"
-              >
-                <LogOut size={15} />
-              </button>
-            )}
-          </div>
-        </div>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
         {/* Progress bar */}
         {stats.total > 0 && (
           <div className="mb-8">
-            <div className="flex items-center justify-between text-xs text-[#6b7094] mb-2">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
               <span>Overall progress</span>
               <span>{progressPct}%</span>
             </div>
-            <div className="h-1.5 bg-[#1a1f32] rounded-full overflow-hidden">
+            <div className="h-2 rounded-full neu-pressed overflow-hidden">
               <div
-                className="h-full bg-indigo-500 rounded-full transition-all duration-700"
+                className="h-full bg-primary rounded-full transition-all duration-700"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -239,14 +208,14 @@ export default function App() {
         {/* Stat chips */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {[
-            { label: "Total", value: stats.total, color: "text-[#e8eaf0]" },
+            { label: "Total", value: stats.total, color: "text-foreground" },
             { label: "To Do", value: stats.todo, color: "text-slate-400" },
             { label: "In Progress", value: stats.inProgress, color: "text-indigo-400" },
             { label: "Overdue", value: stats.overdue, color: "text-red-400" },
           ].map((s) => (
-            <div key={s.label} className="bg-[#131829] border border-white/[0.06] rounded-xl p-4">
+            <div key={s.label} className="neu-raised rounded-xl p-4">
               <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-              <div className="text-xs text-[#6b7094] mt-0.5">{s.label}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -264,19 +233,21 @@ export default function App() {
 
         {/* View toggle + count */}
         <div className="flex items-center justify-between mb-4">
-          <span className="text-xs text-[#6b7094]">
+          <span className="text-xs text-muted-foreground">
             {loading ? "Loading…" : `${displayed.length} task${displayed.length !== 1 ? "s" : ""}`}
           </span>
-          <div className="flex items-center gap-1 bg-[#1a1f32] border border-white/[0.06] rounded-lg p-1">
+          <div className="flex items-center gap-1 neu-pressed rounded-lg p-1">
             <button
               onClick={() => setViewMode("grid")}
-              className={`p-1.5 rounded-md transition-all ${viewMode === "grid" ? "bg-indigo-600 text-white" : "text-[#6b7094] hover:text-[#a8adc0]"}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              aria-label="Grid view"
             >
               <LayoutGrid size={13} />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`p-1.5 rounded-md transition-all ${viewMode === "list" ? "bg-indigo-600 text-white" : "text-[#6b7094] hover:text-[#a8adc0]"}`}
+              className={`p-1.5 rounded-md transition-all ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              aria-label="List view"
             >
               <List size={13} />
             </button>
@@ -285,18 +256,18 @@ export default function App() {
 
         {/* Task grid / list */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-36 bg-[#131829] border border-white/[0.06] rounded-xl animate-pulse" />
+              <div key={i} className="h-36 neu-raised rounded-xl animate-pulse" />
             ))}
           </div>
         ) : displayed.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-[#1a1f32] flex items-center justify-center mb-4">
-              <CheckSquare size={24} className="text-[#4a5070]" />
+            <div className="w-14 h-14 rounded-2xl neu-pressed flex items-center justify-center mb-4">
+              <CheckSquare size={24} className="text-subtle" />
             </div>
-            <p className="text-[#a8adc0] text-sm font-medium">No tasks found</p>
-            <p className="text-[#4a5070] text-xs mt-1">
+            <p className="text-foreground/80 text-sm font-medium">No tasks found</p>
+            <p className="text-subtle text-xs mt-1">
               {filters.search || filters.status !== "all" || filters.priority !== "all"
                 ? "Try adjusting your filters"
                 : "Create your first task to get started"}
@@ -307,7 +278,7 @@ export default function App() {
             <div
               className={
                 viewMode === "grid"
-                  ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
+                  ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"
                   : "flex flex-col gap-2"
               }
             >
@@ -325,7 +296,7 @@ export default function App() {
               <button
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="w-full mt-6 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-600/50 text-white text-sm font-medium rounded-lg transition"
+                className="neu-btn w-full mt-6 py-2.5 px-4 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-sm font-medium rounded-lg transition-colors"
               >
                 {loadingMore ? "Loading more..." : "Load more"}
               </button>

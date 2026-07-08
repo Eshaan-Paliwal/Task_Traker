@@ -37,10 +37,10 @@ export function NotificationStack() {
       {items.map((item) => (
         <div
           key={item.id}
-          className={`flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl pointer-events-auto transition-all
+          className={`flex items-center gap-3 px-4 py-3 rounded-xl border neu-raised-lg pointer-events-auto transition-all
             ${item.type === "success"
-              ? "bg-[#131829] border-teal-500/30 text-teal-300"
-              : "bg-[#131829] border-red-500/30 text-red-300"
+              ? "border-teal-500/30 text-teal-300"
+              : "border-red-500/30 text-red-300"
             }`}
           style={{ animation: "slideIn 0.25s ease" }}
         >
