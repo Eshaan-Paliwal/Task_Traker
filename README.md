@@ -6,8 +6,8 @@ A full-stack Task Management application built with **MongoDB · Express · Reac
 
 | | URL |
 |---|---|
-| **Frontend** | `https://task-tracker-web-application-inters.vercel.app/` ← replace after deploy |
-| **Backend API** | ` https://task-tracker-web-application-intershala.onrender.com` ← replace after deploy |
+| **Frontend** | `https://task-traker-virid.vercel.app/` ← replace after deploy |
+| **Backend API** | ` https://task-traker-3ryn.onrender.com` ← replace after deploy |
 
 ---
 
